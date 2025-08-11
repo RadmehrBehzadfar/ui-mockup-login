@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HeartByte – Authentication</title>
+  <style>
+    :root{
+      --bg:#f5f6f8; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+      --accent:#111827; --accent-ink:#ffffff; --radius:16px; --shadow:0 10px 30px rgba(2,6,23,.08);
+      --focus: 0 0 0 3px rgba(59,130,246,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial}
+    .wrap{max-width:1240px;margin-inline:auto;padding:32px}
+    .grid{display:grid;gap:28px;align-items:start}
+    @media (min-width:900px){.grid{grid-template-columns:320px 1fr 420px}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+    .card h3{margin:0 0 16px 0;font-size:18px}
+    label{font-size:14px;color:var(--ink);display:block;margin:14px 0 6px}
+    input[type="text"],input[type="email"],input[type="password"]{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;outline:none;background:#fff}
+    input:focus{box-shadow:var(--focus);border-color:#bfdbfe}
+    .hint{font-size:12px;color:var(--muted);margin-top:6px}
+    .row{display:flex;align-items:center;gap:10px;margin-top:12px}
+    .btn{display:inline-flex;justify-content:center;align-items:center;height:44px;padding:0 18px;border-radius:10px;border:1px solid #0b1220;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    a{color:#2563eb;text-decoration:none;font-size:12px}
+    a:hover{text-decoration:underline}
+    .title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .title small{color:var(--muted)}
+    .toast{position:fixed;inset:auto 20px 20px auto;background:#111827;color:#fff;padding:12px 14px;border-radius:10px;opacity:0;transform:translateY(10px);transition:.25s;box-shadow:var(--shadow)}
+    .toast.show{opacity:1;transform:none}
+    .modal{position:fixed;inset:0;background:rgba(15,23,42,.4);display:none;place-items:center;padding:20px}
+    .modal.open{display:grid}
+    .modal .sheet{background:#fff;border:1px solid var(--line);border-radius:18px;max-width:480px;width:100%;padding:22px;box-shadow:var(--shadow)}
+    .sheet h4{margin:0 0 10px 0}
+    .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+    .badge{display:inline-block;font-size:11px;color:#334155;background:#e2e8f0;border-radius:999px;padding:3px 8px;margin-left:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">
+      <h2 style="margin:0">HeartByte Authentication</h2>
+      <small>Mockup • Login • Registration • Password Reset</small>
+    </div>
+
+    <div class="grid" aria-live="polite">
+      <section class="card" aria-labelledby="resetTitle">
+        <h3 id="resetTitle">Password Reset</h3>
+        <form id="resetForm">
+          <label for="resetId">Email or ID</label>
+          <input id="resetId" name="resetId" type="text" placeholder="e.g., s123456 or name@school.ca" required />
+          <div class="row" style="margin-top:18px">
+            <button class="btn" type="submit">Send</button>
+          </div>
+          <p class="hint">We’ll send a one-time link to reset your password. Links expire in 15 minutes.</p>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="loginTitle">
+        <h3 id="loginTitle">Sign in</h3>
+        <form id="loginForm">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" name="email" type="email" placeholder="you@example.com" required />
+
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" placeholder="••••••••" required />
+
+          <div class="row">
+            <input id="stay" type="checkbox" />
+            <label for="stay" style="margin:0">Keep Logged In</label>
+          </div>
+          <p class="hint">Keeps your session active on this device for up to 14 days.</p>
+
+          <div class="row" style="margin-top:10px">
+            <button class="btn" type="submit">Sign in</button>
+            <a id="forgotLink" href="#">Forgot your password?</a>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <input id="isStaff" type="checkbox" />
+            <label for="isStaff" style="margin:0">I’m staff (Nurse/Admin) <span class="badge">MFA</span></label>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="regTitle">
+        <h3 id="regTitle">Create Account</h3>
+        <form id="registerForm">
+          <label for="first">First Name</label>
+          <input id="first" name="first" type="text" placeholder="First Name" required />
+
+          <label for="last">Last Name</label>
+          <input id="last" name="last" type="text" placeholder="Last Name" required />
+
+          <label for="sid">Student/Staff ID</label>
+          <input id="sid" name="sid" type="text" placeholder="e.g., S123456" required />
+
+          <label for="regEmail">Email</label>
+          <input id="regEmail" name="email" type="email" placeholder="you@example.com" required />
+
+          <label for="regPass">Password</label>
+          <input id="regPass" name="password" type="password" minlength="8" placeholder="At least 8 characters" required />
+
+          <label for="regPass2">Confirm Password</label>
+          <input id="regPass2" name="password2" type="password" minlength="8" placeholder="Re-enter password" required />
+
+          <div class="row">
+            <input id="tos" type="checkbox" required />
+            <label for="tos" style="margin:0">Accept Terms & Agreement</label>
+          </div>
+          <p class="hint">By registering you agree to our privacy policy and PHIPA-compliant data handling.</p>
+
+          <div class="row" style="margin-top:10px">
+            <button class="btn" type="submit">Register</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal" id="mfaModal" role="dialog" aria-modal="true" aria-labelledby="mfaTitle">
+    <div class="sheet">
+      <h4 id="mfaTitle">Multi‑Factor Authentication</h4>
+      <p class="hint">We sent a 6‑digit code to <strong>your registered email</strong>. Enter it to continue.</p>
+      <label for="otp">One‑Time Code</label>
+      <input id="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" placeholder="000000" maxlength="6">
+      <div class="actions">
+        <button class="btn" id="mfaCancel" type="button">Cancel</button>
+        <button class="btn" id="mfaVerify" type="button">Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const toast = (msg)=>{
+      const t=document.getElementById('toast');
+      t.textContent=msg; t.classList.add('show');
+      setTimeout(()=>t.classList.remove('show'), 2200);
+    };
+
+    // Reset flow -> redirect to confirmation page
+    document.getElementById('resetForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const v = e.target.resetId.value.trim();
+      if(!v){ return; }
+      window.location.href = `password-reset-sent.html?to=${encodeURIComponent(v)}`;
+    });
+
+    const mfaModal = document.getElementById('mfaModal');
+    const isStaffChk = document.getElementById('isStaff');
+
+    document.getElementById('loginForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const email = e.target.email.value.trim();
+      const pass = e.target.password.value;
+      if(!email || !pass){return;}
+
+      if(isStaffChk.checked){
+        mfaModal.classList.add('open');
+        setTimeout(()=>document.getElementById('otp').focus(), 50);
+      } else {
+        toast('Login successful. Redirecting to Student Dashboard…');
+      }
+    });
+
+    document.getElementById('mfaCancel').addEventListener('click', ()=>{
+      mfaModal.classList.remove('open');
+      toast('MFA cancelled');
+    });
+    document.getElementById('mfaVerify').addEventListener('click', ()=>{
+      const otp = document.getElementById('otp').value.replace(/\D/g,'');
+      if(otp.length===6){
+        mfaModal.classList.remove('open');
+        toast('MFA verified. Redirecting to Staff Dashboard…');
+      } else {
+        toast('Enter the 6‑digit code.');
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const p1 = e.target.password.value;
+      const p2 = e.target.password2.value;
+      if(p1 !== p2){ toast('Passwords do not match.'); return; }
+      if(!document.getElementById('tos').checked){ toast('Please accept the terms.'); return; }
+      toast('Account created. Check your email to verify.');
+      e.target.reset();
+    });
+
+    document.getElementById('forgotLink').addEventListener('click', (e)=>{
+      e.preventDefault();
+      document.getElementById('resetId').focus();
+      toast('Enter your email or ID to reset.');
+    });
+  </script>
+</body>
+</html>
